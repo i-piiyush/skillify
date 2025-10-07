@@ -1,0 +1,14 @@
+const express = require("express");
+const app = express();
+const roadmapRouter = require("./routes/roadmap.route");
+const authRouter = require("./routes/auth.routes");
+const cookieParser = require("cookie-parser");
+
+//middlewares
+app.use(express.json());
+app.use(cookieParser());
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use("/api/roadmap", roadmapRouter);
+app.use("/api/auth/", authRouter);
+
+module.exports = app;
