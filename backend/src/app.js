@@ -3,6 +3,7 @@ const app = express();
 const roadmapRouter = require("./routes/roadmap.route");
 const authRouter = require("./routes/auth.routes");
 const cookieParser = require("cookie-parser");
+const cors = require("cors")
 
 //middlewares
 app.use(express.json());

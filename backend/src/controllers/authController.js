@@ -37,7 +37,7 @@ const googleCallbackController = async (req, res) => {
 
     //find or create user
 
-    const user = userModel.findOne({ email: data.email });
+    let user = await userModel.findOne({ email: data.email });
     if (!user) {
       user = await userModel.create({
         name: data.name,
@@ -63,7 +63,7 @@ const googleCallbackController = async (req, res) => {
     });
   }
 };
-const logoutController =  (req, res) => {
+const logoutController = (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -72,8 +72,24 @@ const logoutController =  (req, res) => {
   res.json({ message: "Logged out" });
 };
 
+const getUserController = (req, res) => {
+  if (req.user) {
+    res.status(200).json({
+      success: true,
+      message: "User authenticated successfully",
+      user: req.user,
+    });
+  } else {
+    res.status(401).json({
+      success: false,
+      message: "Not authenticated",
+    });
+  }
+};
+
 module.exports = {
   googleCallbackController,
   googleRedirectController,
   logoutController,
+  getUserController,
 };
