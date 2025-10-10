@@ -87,9 +87,50 @@ const getUserController = (req, res) => {
   }
 };
 
+const userPrefrenceController = async (req, res) => {
+  try {
+    const { language, level, domain } = req.body;
+    const user = req.user;
+
+    if (!language || !level || !domain) {
+      return res.status(400).json({
+        message: "invalid or incomplete fields",
+      });
+    }
+    if (!user) {
+      return res.status(400).json({
+        message: "user not authentiated",
+      });
+    }
+
+    const updatedUser = await userModel.findByIdAndUpdate(
+      user._id,
+      {
+        langauge:language,
+        level:level,
+        domain:domain,
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    res.status(200).json({
+      message: "user updated successfully",
+      user: updatedUser,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: "server error",
+    });
+  }
+};
 module.exports = {
   googleCallbackController,
   googleRedirectController,
   logoutController,
   getUserController,
+  userPrefrenceController
 };

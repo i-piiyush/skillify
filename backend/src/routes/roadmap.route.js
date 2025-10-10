@@ -1,9 +1,10 @@
 const express = require("express");
-const roadmapController = require("../controllers/roadmapController");
+const {createRoadmap,getRoadmap} = require("../controllers/roadmapController");
 const verifyToken = require("../middlewares/auth");
 
 const router = express.Router();
 
-router.get("/",verifyToken,roadmapController );
+router.get("/",verifyToken,createRoadmap );
+router.get("/fetch",verifyToken,getRoadmap)
 
 module.exports = router;

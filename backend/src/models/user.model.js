@@ -20,6 +20,10 @@ const userSchema = new mongoose.Schema({
   domain: {
     type: String,
   },
+  langauge:{
+    type:String,
+    enum:["english","hindi"]
+  }
 });
 
 const userModel = mongoose.model("User", userSchema);

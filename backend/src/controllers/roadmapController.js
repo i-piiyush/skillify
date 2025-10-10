@@ -2,7 +2,7 @@ const roadmapModel = require("../models/roadmap.model");
 const userModel = require("../models/user.model");
 const generateRoadmap = require("../services/ai.service");
 
-const roadmapController = async (req, res) => {
+const createRoadmap = async (req, res) => {
   try {
     const user = req.user;
 
@@ -33,5 +33,35 @@ const roadmapController = async (req, res) => {
     });
   }
 };
+const getRoadmap = async (req, res) => {
+  try {
+    const user = req.user;
 
-module.exports = roadmapController;
+    if (!user) {
+      return res.status(400).json({
+        message: "user not authentiated",
+      });
+    }
+
+    const roadmap = await roadmapModel
+      .find({
+        userId: user._id,
+      })
+      .sort({ position: 1 });
+
+    res.status(200).json({
+      message: "successfully fetched roadmap",
+      roadmap,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: "server error",
+    });
+  }
+};
+
+module.exports = {
+  createRoadmap,
+  getRoadmap,
+};
