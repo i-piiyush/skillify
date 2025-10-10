@@ -6,16 +6,26 @@ const roadmapController = async (req, res) => {
   try {
     const user = req.user;
 
-    if (user) {
-      const aiResponse = await generateRoadmap(user.domain, user.level);
-      res.status(200).json({
-        message: aiResponse,
+    if (!user) {
+      return res.status(404).json({
+        message: "user not found",
       });
     }
 
-    //not completed yett
+    const aiResponse = await generateRoadmap(user.domain, user.level);
+    aiResponse.map(async (elem) => {
+      return await roadmapModel.create({
+        title: elem.title,
+        topics: elem.topics,
+        position: elem.position,
+        isLocked: elem.position === 1 ? false : true,
+        userId: user._id,
+      });
+    });
 
-    
+    res.status(201).json({
+      message: "roadmap created",
+    });
   } catch (error) {
     console.log(error);
     res.status(500).json({

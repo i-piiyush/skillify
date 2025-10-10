@@ -10,6 +10,9 @@ const roadmapSchema = new mongoose.Schema({
         type:mongoose.Types.ObjectId,
         ref:"User"
     },
+    topics:{
+        type:Array
+    },
     position:{
         type:Number,
         required:true
