@@ -1,6 +1,6 @@
 const roadmapModel = require("../models/roadmap.model");
 const userModel = require("../models/user.model");
-const generateRoadmap = require("../services/ai.service");
+const {generateRoadmap} = require("../services/ai.service");
 
 const createRoadmap = async (req, res) => {
   try {

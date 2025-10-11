@@ -4,7 +4,7 @@ const verifyToken = require("../middlewares/auth");
 
 const router = express.Router();
 
-router.get("/",verifyToken,createRoadmap );
+router.post("/",verifyToken,createRoadmap );
 router.get("/fetch",verifyToken,getRoadmap)
 
 module.exports = router;
