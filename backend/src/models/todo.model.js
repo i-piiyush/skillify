@@ -20,6 +20,6 @@ const todoSchema = new mongoose.Schema({
 
 },{timestamps:true})
 
-const todoModel = mongoose.model("todo",todoSchema);
+const todoModel = mongoose.model("Todo",todoSchema);
 
 module.exports = todoModel

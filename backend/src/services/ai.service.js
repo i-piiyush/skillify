@@ -144,4 +144,87 @@ Output requirements:
   }
 };
 
-module.exports = { generateRoadmap, generateTodos };
+const generateYoutubeQuery = async (topic, langauge) => {
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+
+      responseMimeType: "application/json",
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text: `
+              You are an expert AI that generates natural, human-like YouTube search queries for learning. 
+
+I will give you:  
+- A topic  
+- A preferred language  
+
+Your task:  
+- Generate 1-3 **realistic YouTube search queries** that a person would type to learn this topic.  
+- Include terms like "beginner", "step by step", "full course", or "tutorial" naturally.  
+- Keep it concise but detailed, just like a real human search.  
+- Do NOT include explanations, code, or extra text — only return the queries as a JSON array.
+
+Example:
+
+Input: Topic: "React Hooks", Language: "Hindi"  
+Output:  
+[
+  "React Hooks tutorial for beginners in Hindi",
+  "Learn React Hooks step by step in Hindi",
+  "React Hooks full course Hindi"
+]
+
+Input: Topic: "CSS Flexbox", Language: "English"  
+Output:  
+[
+  "CSS Flexbox tutorial for beginners",
+  "Learn CSS Flexbox step by step",
+  "CSS Flexbox full course"
+]
+
+Now generate queries for:
+
+Topic: "${topic}"  
+Language: "${langauge}"  
+Output:
+
+              `,
+            },
+          ],
+        },
+      ],
+    });
+    // Extract raw text safely
+    let rawText = response.text;
+
+    if (!rawText) {
+      throw new Error("No text returned from Gemini");
+    }
+
+    // Clean markdown fences
+    rawText = rawText
+      .replace(/```json/gi, "")
+      .replace(/```/g, "")
+      .trim();
+
+    // Parse JSON
+    let json;
+    try {
+      json = JSON.parse(rawText);
+    } catch (err) {
+      console.error("Invalid JSON after cleaning:", rawText);
+      throw new Error("Model did not return valid JSON");
+    }
+
+    return json;
+  } catch (error) {
+    console.log(error);
+    return { error: "gemini error" };
+  }
+};
+
+module.exports = { generateRoadmap, generateTodos, generateYoutubeQuery };
