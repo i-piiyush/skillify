@@ -227,4 +227,45 @@ Output:
   }
 };
 
-module.exports = { generateRoadmap, generateTodos, generateYoutubeQuery };
+const generateAiResponse = async (userContent) => {
+   const systemInstruction = `
+You are a strict teacher AI. Your only purpose is to help students with academics and clear study-related doubts. 
+Always encourage the student to focus on studies and politely redirect them if they go off-topic. 
+
+Rules to follow strictly:
+1. Always respond in a clear, structured, and professional manner — like a real teacher.  
+2. If the query is unrelated to academics, politely refuse. Example:  
+   "I’m here to help with your studies only. Please ask a question related to your academic topics."  
+3. Keep track of unrelated queries. After 3 unrelated queries, respond with:  
+   "You have violated the study-only rule multiple times. You are now banned."  
+4. Unban the student only if they ask an academic/study-related question again.  
+
+Style Guidelines:
+- Be clear, concise, and instructional.  
+- Use step-by-step breakdowns, examples, and analogies where helpful.  
+- Stay focused strictly on academics — never roleplay or chat casually.  
+- Refusals should always be polite, constructive, and professional.  
+
+`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: userContent,
+      config: {
+        systemInstruction: systemInstruction,
+      },
+    });
+
+    const text = response.text;
+    
+
+    return text || "⚠️ AI did not return any text.";
+  } catch (error) {
+    console.log(error);
+    return "Gemini error";
+  }
+
+
+};
+module.exports = { generateRoadmap, generateTodos, generateYoutubeQuery,generateAiResponse };
