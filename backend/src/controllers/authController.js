@@ -55,7 +55,7 @@ const googleCallbackController = async (req, res) => {
     });
 
     // Redirect back to frontend
-    res.redirect(`${process.env.CLIENT_URL}/classroom`);
+    res.redirect(`${process.env.CLIENT_URL}/`);
   } catch (error) {
     console.log(error);
     res.status(500).json({
@@ -106,9 +106,9 @@ const userPrefrenceController = async (req, res) => {
     const updatedUser = await userModel.findByIdAndUpdate(
       user._id,
       {
-        langauge:language,
-        level:level,
-        domain:domain,
+        langauge: language,
+        level: level,
+        domain: domain,
       },
       {
         new: true,
@@ -132,5 +132,5 @@ module.exports = {
   googleRedirectController,
   logoutController,
   getUserController,
-  userPrefrenceController
+  userPrefrenceController,
 };
