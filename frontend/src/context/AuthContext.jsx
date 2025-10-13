@@ -1,31 +1,62 @@
-import { createContext, useEffect, useState, useContext } from "react"; // add useContext
-import getUser from "../api/auth";
+import { createContext, useContext } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import getUser from "../api/auth"; // your API to fetch user
+import axios from "axios";
 
 const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => { // fix prop name
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+export const AuthProvider = ({ children }) => {
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const data = await getUser()
-        console.log(data.user);
-        setUser(data.user)
-        
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // 🟢 Fetch User (runs automatically)
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["user"],
+    queryFn: async () => {
+      const res = await getUser(); // should call /api/auth/login/success
+      return res.user;
+    },
+    retry: false,
+  });
 
-    fetchUser()
-  }, []);
+  // 🔴 Logout mutation
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await axios.post(
+        "http://localhost:3000/api/auth/logout",
+        {},
+        { withCredentials: true }
+      );
+    },
+    onSuccess: () => {
+      queryClient.removeQueries(["user"]);
+    },
+  });
+
+  // 🟣 Update preferences mutation
+  const updatePreferenceMutation = useMutation({
+    mutationFn: async (preferences) => {
+      const res = await axios.put(
+        "http://localhost:3000/api/auth/update",
+        preferences,
+        { withCredentials: true }
+      );
+      return res.data.user;
+    },
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(["user"], updatedUser);
+    },
+  });
 
   return (
-    <AuthContext.Provider value={{ user, setUser, loading }}>
+    <AuthContext.Provider
+      value={{
+        user: data,
+        loading: isLoading,
+        error: isError,
+        logout: logoutMutation.mutate,
+        updatePreferences: updatePreferenceMutation.mutate,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

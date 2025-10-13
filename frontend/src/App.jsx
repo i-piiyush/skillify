@@ -1,14 +1,14 @@
-import Auth from "./components/Auth"
-import AppRoutes from "./routes/AppRoutes"
+import Auth from "./components/Auth";
+import Navbar from "./components/Navbar";
+import AppRoutes from "./routes/AppRoutes";
 
 function App() {
-
-
   return (
     <>
-    <AppRoutes />
+      <Navbar />
+      <AppRoutes />
     </>
-  )
+  );
 }
 
-export default App
+export default App;

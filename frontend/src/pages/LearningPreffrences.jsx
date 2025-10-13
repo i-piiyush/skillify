@@ -1,6 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Ring } from "@uiball/loaders";
+import { Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useUser } from "../querys/authQuery";
 
 const stepVariants = {
   initial: { x: 300, opacity: 0 },
@@ -9,6 +12,10 @@ const stepVariants = {
 };
 
 const LearningPreferences = () => {
+  const navigate = useNavigate();
+  const { data: user, isLoading, isError } = useUser();
+  console.log(user);
+
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     language: "",
@@ -144,11 +151,11 @@ const LearningPreferences = () => {
                     key={level.id}
                     onClick={() => handleLevelSelect(level.id)}
                     className={`flex flex-col justify-between rounded-xl p-6 shadow-md cursor-pointer transition-all duration-300 border-2 
-                      ${
-                        isSelected
-                          ? "bg-green-400 text-white border-transparent scale-105"
-                          : "border-green-400 text-black hover:border-black"
-                      }`}
+                        ${
+                          isSelected
+                            ? "bg-green-400 text-white border-transparent scale-105"
+                            : "border-green-400 text-black hover:border-black"
+                        }`}
                   >
                     <div>
                       <h2 className="text-2xl font-semibold mb-2">
@@ -224,9 +231,18 @@ const LearningPreferences = () => {
     }
   };
 
+  useEffect(() => {
+    if (!isLoading && !user) {
+      navigate("/google");
+    }
+  }, [isLoading, user, navigate]);
+
   return (
     <div className="w-full min-h-screen bg-gradient-to-tr from-white via-green-200 flex-col flex sm:justify-center items-center px-4 relative">
       {/* Progress Bar */}
+
+      {/* <h2>Welcome, {user?.name}</h2>
+      <p>{user?.email}</p> */}
       <div className="w-full max-w-md mb-4">
         <h3 className="text-center mb-2 sm:mt-0 mt-10">Step {step} out of 3</h3>
         <div className="w-52 mx-auto p-2 relative rounded-xl bg-green-100 border border-neutral-500">
