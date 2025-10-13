@@ -106,8 +106,8 @@ const userPrefrenceController = async (req, res) => {
     const updatedUser = await userModel.findByIdAndUpdate(
       user._id,
       {
-        langauge: language,
-        level: level,
+        langauge: language.toLowerCase(),
+        level: level.toLowerCase(),
         domain: domain,
       },
       {

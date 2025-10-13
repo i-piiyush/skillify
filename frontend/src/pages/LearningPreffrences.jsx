@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Ring } from "@uiball/loaders";
-import { Navigate, useNavigate } from "react-router-dom";
+import {
+  Navigate,
+  UNSAFE_ErrorResponseImpl,
+  useNavigate,
+} from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { useUser } from "../querys/authQuery";
+import { useUpdateUserWithRoadmapMutation, useUser } from "../querys/authQuery";
+import { useCreateRoadmapMutation } from "../querys/roadmapQuery";
 
 const stepVariants = {
   initial: { x: 300, opacity: 0 },
@@ -14,7 +19,10 @@ const stepVariants = {
 const LearningPreferences = () => {
   const navigate = useNavigate();
   const { data: user, isLoading, isError } = useUser();
-  console.log(user);
+  // console.log(user);
+  const userMutation = useUpdateUserWithRoadmapMutation();
+
+  const roadmapMutaion = useCreateRoadmapMutation();
 
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -32,12 +40,31 @@ const LearningPreferences = () => {
   const onSubmit = async () => {
     setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      console.log("Form Data:", formData);
-      setIsSubmitting(false);
-      alert("Form submitted! Check console for data.");
-    }, 1000);
+    const data = {
+      language: formData.language,
+      domain: formData.domains[0], // ✅ ek hi domain bhejna hai
+      level: formData.level,
+    };
+
+    userMutation.mutate(data, {
+      onSuccess: () => {
+        // ✅ Ab jab user update ho gaya, roadmap create karte hain
+        roadmapMutaion.mutate({}, {
+          onSuccess: () => {
+            setIsSubmitting(false);
+            navigate("/classroom"); // ✅ redirect after success
+          },
+          onError: (error) => {
+            console.error("Error creating roadmap:", error);
+            setIsSubmitting(false);
+          },
+        });
+      },
+      onError: (error) => {
+        console.error("Error updating user:", error);
+        setIsSubmitting(false);
+      },
+    });
   };
 
   const handleLanguageSelect = (language) => {
@@ -240,7 +267,6 @@ const LearningPreferences = () => {
   return (
     <div className="w-full min-h-screen bg-gradient-to-tr from-white via-green-200 flex-col flex sm:justify-center items-center px-4 relative">
       {/* Progress Bar */}
-
       {/* <h2>Welcome, {user?.name}</h2>
       <p>{user?.email}</p> */}
       <div className="w-full max-w-md mb-4">
@@ -254,7 +280,6 @@ const LearningPreferences = () => {
           />
         </div>
       </div>
-
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-6xl overflow-hidden"
@@ -273,7 +298,18 @@ const LearningPreferences = () => {
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigation Buttons */}
+        {(userMutation.isLoading || roadmapMutaion.isLoading) && (
+          <div className="w-full flex justify-center mt-8">
+            <Ring
+              size={32}
+              speed={1}
+              stroke="2"
+              strokeLength="0.25"
+              bgOpacity="0.1"
+              color="green"
+            />
+          </div>
+        )}
         <div className="w-full flex justify-center mt-8 gap-4">
           {step > 1 && (
             <button
@@ -286,10 +322,17 @@ const LearningPreferences = () => {
           )}
           <button
             type="submit"
-            disabled={!isStepValid() || isSubmitting}
+            disabled={
+              !isStepValid() ||
+              isSubmitting ||
+              userMutation.isLoading ||
+              roadmapMutaion.isLoading
+            }
             className="px-6 py-2 bg-green-400 text-white rounded-2xl hover:bg-green-500 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
-            {isSubmitting ? (
+            {isSubmitting ||
+            userMutation.isLoading ||
+            roadmapMutaion.isLoading ? (
               <Ring
                 size={20}
                 speed={0.8}
@@ -306,8 +349,6 @@ const LearningPreferences = () => {
           </button>
         </div>
       </form>
-
-      {/* Debug info - remove in production */}
     </div>
   );
 };
