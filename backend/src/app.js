@@ -27,6 +27,10 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+app.get("/health-check", (req, res) => {
+  res.status(200).send("Server is healthy");
+});
+
 //middlewares
 app.use(express.json());
 app.use(cookieParser());
@@ -35,9 +39,5 @@ app.use("/api/roadmap", roadmapRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/todo", todoRouter);
 app.use("/api/youtube", youtubeRouter);
-
-app.get("/health-check", (req, res) => {
-  res.status(200).send("Server is healthy");
-});
 
 module.exports = app;
