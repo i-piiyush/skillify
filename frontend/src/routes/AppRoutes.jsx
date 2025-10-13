@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Auth from "../components/Auth";
 import Classroom from "../components/Classroom";
 import { useAuth } from "../context/AuthContext";
+import Login from "../components/Signup";
 
 const AppRoutes = () => {
   const { user, loading } = useAuth();
@@ -12,6 +13,8 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/google" element={<Auth />} />
+      <Route path="/login" element={<Login />} />
+
       <Route
         path="/classroom"
         element={user ? <Classroom /> : <Navigate to="/google" />}
