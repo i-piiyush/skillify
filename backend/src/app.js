@@ -36,4 +36,9 @@ app.use("/api/auth", authRouter);
 app.use("/api/todo", todoRouter);
 app.use("/api/youtube", youtubeRouter);
 
+app.get("/health-check", (req, res) => {
+  res.status(200).send("Server is healthy");
+});
+
+
 module.exports = app;
