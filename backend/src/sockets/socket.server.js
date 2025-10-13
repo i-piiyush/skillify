@@ -5,7 +5,6 @@ const userModel = require("../models/user.model");
 const messageModel = require("../models/message.model");
 const { generateAiResponse } = require("../services/ai.service");
 
-
 const initSocketServer = (httpServer) => {
   const io = new Server(httpServer, {});
 
@@ -47,9 +46,9 @@ const initSocketServer = (httpServer) => {
           .limit(4)
           .lean()
       ).reverse();
-      console.log("latest chat history",chatHistory);
+      console.log("latest chat history", chatHistory);
 
-       const res = await generateAiResponse(
+      const res = await generateAiResponse(
         chatHistory.map((chat) => {
           return {
             role: chat.role,
